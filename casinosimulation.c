@@ -1,7 +1,13 @@
 #include <stdio.h>
+#include <stdlib.h>
 #include <stdint.h>
 #include <string.h>
 #include <stdbool.h>
+#include <time.h>
+// END OF HEADER FILES TO INCLUDE
+
+// FUNCTION PROTOTYPES
+uint64_t xorshiftrand(uint64_t num);
 
 int main(int argc, char* argv[]) // 2 args: which simulation and # of iterations
 {
@@ -100,14 +106,38 @@ int main(int argc, char* argv[]) // 2 args: which simulation and # of iterations
         return 2;
     }
 
-    if(coinmode)
-    {
-        printf("coinmode\n");
-    }
-    else if(dicemode)
-    {
-        printf("dicemode\n");
-    }
-    printf("%llu", iterationcount);
+    // RANDOM NUMBER GENERATOR INITIALIZEATION
+    // this starts by using rand() to get a random number, then uses that as the seed for an xorshift random thing
+    srand((unsigned int)time(NULL));
+    uint64_t randseed = rand(); // generates seed for xorshift real random
+    uint64_t num = randseed;
 
+    for(int i = 0; i < 25; i++) // run xorshift 25 times to make this truly random
+    {
+        num = xorshiftrand(num);
+    }
+    printf("%llu\n", num % 2);
+}
+
+uint64_t xorshiftrand(uint64_t num)
+{
+    // the 64 bit xorshift triplet is: 12, 25, 27 (RLR)
+    uint64_t placeholdernum;
+
+    // FIRST OF THREE XORSHIFT OPERATORS
+    placeholdernum = num;
+    placeholdernum >>= 12;
+    num ^= placeholdernum;
+
+    // SECOND OF THREE XORSHIFT OPERATORS
+    placeholdernum = num;
+    placeholdernum <<= 25;
+    num ^= placeholdernum;
+
+    // FINAL OF THREE XORSHIFT OPERATORS
+    placeholdernum = num;
+    placeholdernum >>= 27;
+    num ^= placeholdernum;
+
+    return num;
 }
