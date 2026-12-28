@@ -7,6 +7,7 @@
 // END OF HEADER FILES TO INCLUDE
 
 // FUNCTION PROTOTYPES
+char charinputparse(void);
 uint64_t xorshiftrand(uint64_t num);
 
 int main(int argc, char* argv[]) // 2 args: which simulation and # of iterations
@@ -106,6 +107,32 @@ int main(int argc, char* argv[]) // 2 args: which simulation and # of iterations
         return 2;
     }
 
+    if(iterationcount > 10000000)
+    {
+        printf("Any number of iterations past 100 Million are bound to take some time\n Are you sure you want to continue with this? (Y/N) ");
+        char confirmation = charinputparse();
+        if(confirmation == '\0')
+        {
+            printf("Input must be ONE character, nothing more, nothing less");
+            return 3;
+        }
+        else if(confirmation == 'n' || confirmation == 'N')
+        {
+            printf("Ending Program: Please input a lower number of iterations next time");
+            return 3;
+        }
+        else if(confirmation == 'y' || confirmation == 'Y')
+        {
+            ; 
+            // literally just do nothing
+            // this is simply a safety measure for the else statement thats right afterwards
+        }
+        else
+        {
+            printf("Input must be one character: Y or N (yes or no)"); // this can definetly be communicated better lmao
+        }
+    }
+
     // RANDOM NUMBER GENERATOR INITIALIZEATION
     // this starts by using rand() to get a random number, then uses that as the seed for an xorshift random thing
     srand((unsigned int)time(NULL));
@@ -116,7 +143,31 @@ int main(int argc, char* argv[]) // 2 args: which simulation and # of iterations
     {
         num = xorshiftrand(num);
     }
-    printf("%llu\n", num % 2);
+    printf("%llu\n", num);
+}
+
+char charinputparse(void)
+{
+    char *inputstr = malloc(3); // 2 chars and null terminator is 3 bytes
+    if(scanf("%2s", inputstr) == 1)
+    {
+        if(inputstr[1])
+        {
+            free(inputstr);
+            return '\0';
+        }
+        else
+        {
+            char a = inputstr[0];
+            free(inputstr);
+            return a;
+        }
+    }
+    else
+    {
+        free(inputstr);
+        return '\0';
+    }
 }
 
 uint64_t xorshiftrand(uint64_t num)
