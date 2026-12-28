@@ -16,6 +16,7 @@ int main(int argc, char* argv[]) // 2 args: which simulation and # of iterations
     {
         // WRITE HELP MENU LATER ON
         printf("Help Menu hasn't been added yet");
+        return 0;
     }
     else if(argc != 3)
     {
@@ -51,7 +52,7 @@ int main(int argc, char* argv[]) // 2 args: which simulation and # of iterations
     }
     else if(strcmp(argv[2], "-100") == 0)
     {
-        iterationcount = 1000;
+        iterationcount = 100;
     }
     else if(strcmp(argv[2], "-1K") == 0)
     {
