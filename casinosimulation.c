@@ -130,6 +130,7 @@ int main(int argc, char* argv[]) // 2 args: which simulation and # of iterations
         else
         {
             printf("Input must be one character: Y or N (yes or no)"); // this can definetly be communicated better lmao
+            return 3;
         }
     }
 
@@ -144,6 +145,12 @@ int main(int argc, char* argv[]) // 2 args: which simulation and # of iterations
         num = xorshiftrand(num);
     }
     printf("%llu\n", num);
+
+    // TODO: START WITH THE COIN FLIP SIMULATOR
+    // MAYBE WRITE THIS IN A SEPARATE FUNCTION ?? OR MAYBE WRITE IN MAIN THEN ABSTRACT
+    // ALTERNATIVELY JUST ABSTRACT THE ACTUAL FLIPPING FUNCTION AND KEEP THE COINFLIP PART IN A LOOP IN AN IF STATEMENT IN MAIN
+    // LOOP OVER ITERATIONCOUNT TIMES
+    // DONT FORGET TO FIND A WAY TO LIMIT THINGY TO AVOID MODULUS BIAS
 }
 
 char charinputparse(void)
@@ -172,6 +179,13 @@ char charinputparse(void)
 
 uint64_t xorshiftrand(uint64_t num)
 {
+    while(num == 0) 
+    {
+        // xorshift does nothing if the seed is 0
+        // its such a small chance anyways but still better safe yknow especially since the seed comes with rand()
+        num = (rand() * 4189897ULL) / 2984; // i just randomly came up with these numbers thru keyboard mashing lol
+    }
+
     // the 64 bit xorshift triplet is: 12, 25, 27 (RLR)
     uint64_t placeholdernum;
 
