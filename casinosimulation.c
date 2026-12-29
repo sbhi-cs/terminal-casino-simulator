@@ -140,13 +140,56 @@ int main(int argc, char* argv[]) // 2 args: which simulation and # of iterations
     uint64_t randseed = rand(); // generates seed for xorshift real random
     uint64_t num = randseed;
 
-    for(int i = 0; i < 25; i++) // run xorshift 25 times to make this truly random
+    for(int i = 0; i < 25; i++) // run xorshift 25 times to calibrate the xorshift random number guy
     {
         num = xorshiftrand(num);
     }
-    printf("%llu\n", num);
 
-    // TODO: START WITH THE COIN FLIP SIMULATOR
+    if(coinmode)
+    {
+        uint64_t oomcheck = 1; // oom stands for order of magnitude it represents powers of 10 starting from 10^0 (1)
+        uint64_t headscount = 0; // if the value that comes back is 0, increment heads
+        uint64_t tailscount = 0; // if the value taht comes back is 1, increment tails
+        // ADD VARIABLES FOR LONGEST STREAK OF HEADS AND TAILS AND ADD THAT TOO !!!
+
+        // clears terminal screen to give the full immersive experience of probability checking or sumthing
+        printf("\033[2J\033[H");
+        fflush(stdout);
+
+        for(uint64_t i = 0; i < iterationcount; i++)
+        {
+            num = xorshiftrand(num);
+            if(num % 2 == 0)
+            {
+                headscount++;
+            }
+            else
+            {
+                // only other option is it being 1
+                tailscount++;
+            }
+
+            if(i == oomcheck-1) // minus 1 cuz the 10th iteration is when i is 9, 100th is when i is 99, etc..
+            {
+                float headspercent = ((float)headscount / oomcheck) * 100;
+                float tailspercent = ((float)tailscount / oomcheck) * 100;
+                if(oomcheck < 100000) // if its less than a hundred thousand iterations so far
+                {
+                    // trails up to 3 decimal places
+                    printf("Percent of Flips that are Heads: %.3f%% | Percent of Flips that are Tails: %.3f%% | Number of Flips: %llu\n", headspercent, tailspercent, oomcheck);
+                }
+                else // from a million to max (a trillion)
+                {
+                    // trails up to 6 decimal places since bigger numbers/samples
+                    printf("Percent of Flips that are Heads: %.6f%% | Percent of Flips that are Tails: %.6f%% | Number of Flips: %llu\n", headspercent, tailspercent, oomcheck);
+                }
+                // REMINDER!!! CHANGE LLU TO SOMETHING MORE PLATFORM CROSS COMPATIBLE THINGY YEA
+                oomcheck *= 10; // so oomcheck becomes 10 times bigger to work with the next power of 10 (oom)
+            }
+        }
+    }
+    // TODO: ADD HEADS/TAILS STREAK VARIABLES, CHANGE LLU TO MORE OS CROSS COMPATIBLE AND ABSTRACT (ALL COIN SIMULATION)
+    
     // MAYBE WRITE THIS IN A SEPARATE FUNCTION ?? OR MAYBE WRITE IN MAIN THEN ABSTRACT
     // ALTERNATIVELY JUST ABSTRACT THE ACTUAL FLIPPING FUNCTION AND KEEP THE COINFLIP PART IN A LOOP IN AN IF STATEMENT IN MAIN
     // LOOP OVER ITERATIONCOUNT TIMES
