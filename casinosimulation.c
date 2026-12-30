@@ -147,26 +147,47 @@ int main(int argc, char* argv[]) // 2 args: which simulation and # of iterations
 
     if(coinmode)
     {
+        // variable initialization
         uint64_t oomcheck = 1; // oom stands for order of magnitude it represents powers of 10 starting from 10^0 (1)
         uint64_t headscount = 0; // if the value that comes back is 0, increment heads
         uint64_t tailscount = 0; // if the value taht comes back is 1, increment tails
-        // ADD VARIABLES FOR LONGEST STREAK OF HEADS AND TAILS AND ADD THAT TOO !!!
+        int headstreak = 0;
+        int tailstreak = 0;
+        int highestheadstreak = 0;
+        int highesttailstreak = 0;
 
         // clears terminal screen to give the full immersive experience of probability checking or sumthing
         printf("\033[2J\033[H");
         fflush(stdout);
 
+        // start the simulation ! !!!!!
         for(uint64_t i = 0; i < iterationcount; i++)
         {
-            num = xorshiftrand(num);
-            if(num % 2 == 0)
+            num = xorshiftrand(num); // get a random number
+            if(num % 2 == 0) // even maps to heads
             {
+                // increment count and streak
                 headscount++;
+                headstreak++;
+                
+                if(headstreak > highestheadstreak) // update highest streak if necessary
+                {
+                    highestheadstreak = headstreak;
+                }
+                tailstreak = 0; // reset opposite (tails) streak
             }
-            else
+            else // odd maps to tails
             {
-                // only other option is it being 1
+                // only other option is it being 1 (odd) which maps to tails
+                // increment count and streak
                 tailscount++;
+                tailstreak++;
+
+                if(tailstreak > highesttailstreak) // update highest streak if necessary
+                {
+                    highesttailstreak = tailstreak;
+                }
+                headstreak = 0; // reset opposite (heads) streak if necessary
             }
 
             if(i == oomcheck-1) // minus 1 cuz the 10th iteration is when i is 9, 100th is when i is 99, etc..
@@ -187,9 +208,10 @@ int main(int argc, char* argv[]) // 2 args: which simulation and # of iterations
                 oomcheck *= 10; // so oomcheck becomes 10 times bigger to work with the next power of 10 (oom)
             }
         }
+        printf("Highest Streak of Heads: %i | Highest Streak of Tails: %i", highestheadstreak, highesttailstreak);
     }
     // TODO: ADD HEADS/TAILS STREAK VARIABLES, CHANGE LLU TO MORE OS CROSS COMPATIBLE AND ABSTRACT (ALL COIN SIMULATION)
-    
+
     // MAYBE WRITE THIS IN A SEPARATE FUNCTION ?? OR MAYBE WRITE IN MAIN THEN ABSTRACT
     // ALTERNATIVELY JUST ABSTRACT THE ACTUAL FLIPPING FUNCTION AND KEEP THE COINFLIP PART IN A LOOP IN AN IF STATEMENT IN MAIN
     // LOOP OVER ITERATIONCOUNT TIMES
