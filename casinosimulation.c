@@ -152,6 +152,7 @@ int main(int argc, char* argv[]) // 2 args: which simulation and # of iterations
     fflush(stdout);
     // clears terminal screen to give the full immersive experience of probability checking or sumthing
 
+
     if(coinmode) // coin flip simulator
     {
         // variable initialization
@@ -213,7 +214,7 @@ int main(int argc, char* argv[]) // 2 args: which simulation and # of iterations
         }
         printf("Highest Streak of Heads: %i | Highest Streak of Tails: %i", highestheadstreak, highesttailstreak);
     }
-    else if(dicemode)
+    else if(dicemode) // somehow currently more optimized than coin flip pre-streak
     {
         uint64_t oomcheck = 1;
         uint64_t dicevalcounts[6] = {0}; // off by one: dicevalcounts[0] means they rolled a one, [1] means roll 2, etc..
@@ -222,39 +223,30 @@ int main(int argc, char* argv[]) // 2 args: which simulation and # of iterations
 
         for(uint64_t i = 0; i < iterationcount; i++)
         {
+            // get the random number
             num = xorshiftrand(num);
             int num1 = num % 6;
-            if(num1 == 0)
+            
+            dicevalcounts[num1]++; 
+            // wait this also works and its just one iteration
+            // no stupid if chain
+
+            if(i == oomcheck-1)
             {
-                dicevalcounts[0]++;
+                float percentages[6] = {0};
+                for(int i = 0; i < 6; i++)
+                {
+                    percentages[i] = ((float)dicevalcounts[i] / oomcheck) * 100;
+                    printf("Percent of rolls that are value %i: %.6f%% | ", i+1, percentages[i]);
+                    if (i == 2)
+                    {
+                        printf("\n");
+                    }
+                }
+
+                printf("\nNumber of iterations: %" PRIu64 "\n", oomcheck);
+                oomcheck *= 10;
             }
-            else if(num1 == 1)
-            {
-                dicevalcounts[1]++;
-            }
-            else if(num1 == 2)
-            {
-                dicevalcounts[2]++;
-            }
-            else if(num1 == 3)
-            {
-                dicevalcounts[3]++;
-            }
-            else if(num1 == 4)
-            {
-                dicevalcounts[4]++;
-            }
-            else // 5 is the only option left
-            {
-                dicevalcounts[5]++;
-            }
-            // theres gotta be a better way to write this..
-            // ts unoptimized as hell like 6 if statements? thats poor writing AND poor optimization
-        }
-        for(int i = 0; i < 6; i++)
-        {
-            printf("%" PRIu64 " was rolled %" PRIu64 " times after %" PRIu64 " iterations\n", i+1, dicevalcounts[i], iterationcount);
-            // just a test to see if the framework works rn
         }
     }
     // TODO: IDK MAYBE START DICE SIMULATOR
