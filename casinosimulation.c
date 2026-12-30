@@ -218,8 +218,9 @@ int main(int argc, char* argv[]) // 2 args: which simulation and # of iterations
     {
         uint64_t oomcheck = 1;
         uint64_t dicevalcounts[6] = {0}; // off by one: dicevalcounts[0] means they rolled a one, [1] means roll 2, etc..
-        uint64_t dicevalstreak[6] = {0}; // same as above
-        uint64_t dicetotalstreak[6] = {0}; // same as above
+        int dicevalstreak[6] = {0}; // same as above
+        int dicetotalstreak[6] = {0}; // same as above
+        int prevdice = 0;
 
         for(uint64_t i = 0; i < iterationcount; i++)
         {
@@ -230,15 +231,25 @@ int main(int argc, char* argv[]) // 2 args: which simulation and # of iterations
             dicevalcounts[num1]++; 
             // wait this also works and its just one iteration
             // no stupid if chain
+            
+            dicevalstreak[num1]++;
+            if(prevdice != num1)
+            {
+                dicevalstreak[prevdice] = 0;
+            }
+            if(dicevalstreak[num1] > dicetotalstreak[num1])
+            {
+                dicetotalstreak[num1] = dicevalstreak[num1];
+            }
 
             if(i == oomcheck-1)
             {
                 float percentages[6] = {0};
-                for(int i = 0; i < 6; i++)
+                for(int j = 0; j < 6; j++)
                 {
-                    percentages[i] = ((float)dicevalcounts[i] / oomcheck) * 100;
-                    printf("Percent of rolls that are value %i: %.6f%% | ", i+1, percentages[i]);
-                    if (i == 2)
+                    percentages[j] = ((float)dicevalcounts[j] / oomcheck) * 100;
+                    printf("Percent of rolls that are value %i: %.6f%% | ", j+1, percentages[j]);
+                    if (j == 2)
                     {
                         printf("\n");
                     }
@@ -247,13 +258,23 @@ int main(int argc, char* argv[]) // 2 args: which simulation and # of iterations
                 printf("\nNumber of iterations: %" PRIu64 "\n", oomcheck);
                 oomcheck *= 10;
             }
+            prevdice = num1;
+        }
+        for(int i = 0; i < 6; i++)
+        {
+            printf("Longest Streak of Value %i: %i | ", i+1, dicetotalstreak[i]);
+            if(i == 2 || i == 5) // i dont feel like doing modulus math rn
+            {
+                printf("\n");
+            }
         }
     }
-    // TODO: IDK MAYBE START DICE SIMULATOR
+    // TODO: REOPTIMIZE COIN FLIP WITH ARRAYS BECAUSE THAT WORKED FASTER FOR DICE
 
     // MAYBE WRITE THIS IN A SEPARATE FUNCTION ?? OR MAYBE WRITE IN MAIN THEN ABSTRACT
     // LOOP OVER ITERATIONCOUNT TIMES
     // DONT FORGET TO FIND A WAY TO LIMIT THINGY TO AVOID MODULUS BIAS
+    // NEVERMIND MODULUS BIAS DOESNT EVEN MATTER ANYWAYS SO FAR (COIN AND DICE) SINCE THERES SO MANY NUMBERS IN A UINT64_T IT MAKES NO DIFFERENCE
 }
 
 char charinputparse(void)
