@@ -4,6 +4,7 @@
 #include <string.h>
 #include <stdbool.h>
 #include <time.h>
+#include <inttypes.h>
 // END OF HEADER FILES TO INCLUDE
 
 // FUNCTION PROTOTYPES
@@ -160,8 +161,8 @@ int main(int argc, char* argv[]) // 2 args: which simulation and # of iterations
         printf("\033[2J\033[H");
         fflush(stdout);
 
-        // start the simulation ! !!!!!
-        for(uint64_t i = 0; i < iterationcount; i++)
+        // start the coin flip simulation ! !!!!!
+        for(uint64_t i = 0; i < iterationcount; i++) // im not abstracting the code in the loop since itll be too much work with malloc() and allat, jst deal with it being in main ig
         {
             num = xorshiftrand(num); // get a random number
             if(num % 2 == 0) // even maps to heads
@@ -191,18 +192,18 @@ int main(int argc, char* argv[]) // 2 args: which simulation and # of iterations
             }
 
             if(i == oomcheck-1) // minus 1 cuz the 10th iteration is when i is 9, 100th is when i is 99, etc..
-            {
+            { 
                 float headspercent = ((float)headscount / oomcheck) * 100;
                 float tailspercent = ((float)tailscount / oomcheck) * 100;
                 if(oomcheck < 100000) // if its less than a hundred thousand iterations so far
                 {
                     // trails up to 3 decimal places
-                    printf("Percent of Flips that are Heads: %.3f%% | Percent of Flips that are Tails: %.3f%% | Number of Flips: %llu\n", headspercent, tailspercent, oomcheck);
+                    printf("Percent of Flips that are Heads: %.3f%% | Percent of Flips that are Tails: %.3f%% | Number of Flips: %" PRIu64 "\n", headspercent, tailspercent, oomcheck);
                 }
                 else // from a million to max (a trillion)
                 {
                     // trails up to 6 decimal places since bigger numbers/samples
-                    printf("Percent of Flips that are Heads: %.6f%% | Percent of Flips that are Tails: %.6f%% | Number of Flips: %llu\n", headspercent, tailspercent, oomcheck);
+                    printf("Percent of Flips that are Heads: %.6f%% | Percent of Flips that are Tails: %.6f%% | Number of Flips: %" PRIu64 "\n", headspercent, tailspercent, oomcheck);
                 }
                 // REMINDER!!! CHANGE LLU TO SOMETHING MORE PLATFORM CROSS COMPATIBLE THINGY YEA
                 oomcheck *= 10; // so oomcheck becomes 10 times bigger to work with the next power of 10 (oom)
@@ -210,10 +211,9 @@ int main(int argc, char* argv[]) // 2 args: which simulation and # of iterations
         }
         printf("Highest Streak of Heads: %i | Highest Streak of Tails: %i", highestheadstreak, highesttailstreak);
     }
-    // TODO: ADD HEADS/TAILS STREAK VARIABLES, CHANGE LLU TO MORE OS CROSS COMPATIBLE AND ABSTRACT (ALL COIN SIMULATION)
+    // TODO: IDK MAYBE START DICE SIMULATOR
 
     // MAYBE WRITE THIS IN A SEPARATE FUNCTION ?? OR MAYBE WRITE IN MAIN THEN ABSTRACT
-    // ALTERNATIVELY JUST ABSTRACT THE ACTUAL FLIPPING FUNCTION AND KEEP THE COINFLIP PART IN A LOOP IN AN IF STATEMENT IN MAIN
     // LOOP OVER ITERATIONCOUNT TIMES
     // DONT FORGET TO FIND A WAY TO LIMIT THINGY TO AVOID MODULUS BIAS
 }
