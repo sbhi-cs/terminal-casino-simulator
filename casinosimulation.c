@@ -146,7 +146,13 @@ int main(int argc, char* argv[]) // 2 args: which simulation and # of iterations
         num = xorshiftrand(num);
     }
 
-    if(coinmode)
+    // START TO RUN SIMULATIONS
+
+    printf("\033[2J\033[H");
+    fflush(stdout);
+    // clears terminal screen to give the full immersive experience of probability checking or sumthing
+
+    if(coinmode) // coin flip simulator
     {
         // variable initialization
         uint64_t oomcheck = 1; // oom stands for order of magnitude it represents powers of 10 starting from 10^0 (1)
@@ -156,10 +162,6 @@ int main(int argc, char* argv[]) // 2 args: which simulation and # of iterations
         int tailstreak = 0;
         int highestheadstreak = 0;
         int highesttailstreak = 0;
-
-        // clears terminal screen to give the full immersive experience of probability checking or sumthing
-        printf("\033[2J\033[H");
-        fflush(stdout);
 
         // start the coin flip simulation ! !!!!!
         for(uint64_t i = 0; i < iterationcount; i++) // im not abstracting the code in the loop since itll be too much work with malloc() and allat, jst deal with it being in main ig
@@ -210,6 +212,22 @@ int main(int argc, char* argv[]) // 2 args: which simulation and # of iterations
             }
         }
         printf("Highest Streak of Heads: %i | Highest Streak of Tails: %i", highestheadstreak, highesttailstreak);
+    }
+    else if(dicemode)
+    {
+        uint64_t oomcheck = 1;
+        int dicevalcounts[6] = {0}; // off by one: dicevalcounts[0] means they rolled a one, [1] means roll 2, etc..
+        int dicevalstreak[6] = {0}; // same as above
+        int dicetotalstreak[6] = {0}; // same as above
+
+        for(uint64_t i = 0; i < iterationcount; i++)
+        {
+            printf("dice simulator is still under construction sorry");
+            break;
+            // WRITE THE ACTUAL DICE ROLL FUNCTION HERE TOMORROW
+            // DONT FORGET TO OPTIMIZE
+            // ALSO DEVLOG
+        }
     }
     // TODO: IDK MAYBE START DICE SIMULATOR
 
