@@ -152,52 +152,36 @@ int main(int argc, char* argv[]) // 2 args: which simulation and # of iterations
     fflush(stdout);
     // clears terminal screen to give the full immersive experience of probability checking or sumthing
 
+    printf("Press CTRL+C to reset simulation before all iterations are completed\n");
+    // just for user experience or smth idk
 
     if(coinmode) // coin flip simulator
     {
         // variable initialization
         uint64_t oomcheck = 1; // oom stands for order of magnitude it represents powers of 10 starting from 10^0 (1)
-        uint64_t headscount = 0; // if the value that comes back is 0, increment heads
-        uint64_t tailscount = 0; // if the value taht comes back is 1, increment tails
-        int headstreak = 0;
-        int tailstreak = 0;
-        int highestheadstreak = 0;
-        int highesttailstreak = 0;
+        uint64_t sidevals[2] = {0}; // [0] is heads, [1] is tails - this is also one for total count
+        int streakvals[2] = {0};
+        int totalstreakvals[2] = {0};
 
         // start the coin flip simulation ! !!!!!
         for(uint64_t i = 0; i < iterationcount; i++) // im not abstracting the code in the loop since itll be too much work with malloc() and allat, jst deal with it being in main ig
         {
             num = xorshiftrand(num); // get a random number
-            if(num % 2 == 0) // even maps to heads
-            {
-                // increment count and streak
-                headscount++;
-                headstreak++;
-                
-                if(headstreak > highestheadstreak) // update highest streak if necessary
-                {
-                    highestheadstreak = headstreak;
-                }
-                tailstreak = 0; // reset opposite (tails) streak
-            }
-            else // odd maps to tails
-            {
-                // only other option is it being 1 (odd) which maps to tails
-                // increment count and streak
-                tailscount++;
-                tailstreak++;
+            int num1 = num % 2; // get its modulus
 
-                if(tailstreak > highesttailstreak) // update highest streak if necessary
-                {
-                    highesttailstreak = tailstreak;
-                }
-                headstreak = 0; // reset opposite (heads) streak if necessary
+            sidevals[num1]++; // increment respective variable
+            streakvals[num1]++; // increment streak for current
+            streakvals[(num1+1) % 2] = 0; // reset streak for opposite
+
+            if(streakvals[num1] > totalstreakvals[num1])
+            {
+                totalstreakvals[num1]++;
             }
 
             if(i == oomcheck-1) // minus 1 cuz the 10th iteration is when i is 9, 100th is when i is 99, etc..
             { 
-                float headspercent = ((float)headscount / oomcheck) * 100;
-                float tailspercent = ((float)tailscount / oomcheck) * 100;
+                float headspercent = ((float)sidevals[0] / oomcheck) * 100;
+                float tailspercent = ((float)sidevals[1] / oomcheck) * 100;
                 if(oomcheck < 100000) // if its less than a hundred thousand iterations so far
                 {
                     // trails up to 3 decimal places
@@ -212,7 +196,7 @@ int main(int argc, char* argv[]) // 2 args: which simulation and # of iterations
                 oomcheck *= 10; // so oomcheck becomes 10 times bigger to work with the next power of 10 (oom)
             }
         }
-        printf("Highest Streak of Heads: %i | Highest Streak of Tails: %i", highestheadstreak, highesttailstreak);
+        printf("Highest Streak of Heads: %i | Highest Streak of Tails: %i", totalstreakvals[0], totalstreakvals[1]);
     }
     else if(dicemode) // somehow currently more optimized than coin flip pre-streak
     {
