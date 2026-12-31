@@ -16,6 +16,7 @@ int main(int argc, char* argv[]) // 2 args: which simulation and # of iterations
     // SIMULATION STATE VARIABLES
     bool coinmode = false;
     bool dicemode = false;
+    bool plinkomode = false;
 
     // ITERATION COUNT VARIABLE
     uint64_t iterationcount;
@@ -41,6 +42,10 @@ int main(int argc, char* argv[]) // 2 args: which simulation and # of iterations
     else if(strcmp(argv[1], "-d") == 0)
     {
         dicemode = true;
+    }
+    else if(strcmp(argv[1], "-p") == 0)
+    {
+        plinkomode = true;
     }
     else
     {
@@ -253,7 +258,36 @@ int main(int argc, char* argv[]) // 2 args: which simulation and # of iterations
             }
         }
     }
-    // TODO: REOPTIMIZE COIN FLIP WITH ARRAYS BECAUSE THAT WORKED FASTER FOR DICE
+    else if(plinkomode) // plinko will be 12 layer
+    {
+        uint64_t plinkobucketcount[7] = {0}; // 7 buckets because 6 for each pair and one for the center (listen below)
+        // plinko table of values: (edges) 0/12->100x 1/11->10x 2/10->5x 3/9->1.5x 4/8->1x 5/7->0.75x 6->0.5x (center)
+        uint64_t oomcheck = 1;
+        for(int i = 0; i < iterationcount; i++)
+        {
+            int directioncount[2] = {0}; // [0] is left, [1] is right
+            for(int j = 0; j < 12; j++) // to get the plinko bit code for current iteration
+            {
+                num = xorshiftrand(num);
+                int num1 = (num % 2);
+                directioncount[num1]++;
+            }
+            int index = abs(directioncount[0] - directioncount[1]) / 2; 
+            // gets the index to increment on bucketcount
+            // 0 is the center and 6 is the edge (because (6-6)/2=0 thats the center case and (12-0)/2=6 thats the edge case)
+            plinkobucketcount[index]++;
+        }
+        printf("From Edge to Center\n");
+        for(int i = 0; i < 7; i++)
+        {
+            printf("Bucket %i: %llu\n", i, plinkobucketcount[i]); // make platform cross-compatible
+        }
+    }
+
+    // TODO: CONTINUE WRITING PLINKO SIMULATION (optimize choose between this and packing bits), STREAK COUNTING MAYBE??...
+    // ...WRITE --help MENU, MULTITHREAD FOR FASTER RUNNING TIMES, ADD A TIMER MAYBE??
+    // THERES GOTTA BE A BETTER AND MORE OPTIMIZED WAY THAN A BINARY TREE..
+    // I GOT AN IDEA!!! SAVE THE PATH AS AN INT WITH 10 PACKED BITS, WHERE 0 REPRESENTS A PATH TAKEN LEFT AND 1 A PATH RIGHT!!
 
     // MAYBE WRITE THIS IN A SEPARATE FUNCTION ?? OR MAYBE WRITE IN MAIN THEN ABSTRACT
     // LOOP OVER ITERATIONCOUNT TIMES
