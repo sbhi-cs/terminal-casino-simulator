@@ -260,24 +260,90 @@ int main(int argc, char* argv[]) // 2 args: which simulation and # of iterations
     }
     else if(plinkomode) // plinko will be 12 layer
     {
+        // these are literally just for optimization testing so i can use both at the same time
+        // also im gonna keep this in the final ship, but maybe delete one later on if i wanna worry bout pure optimization and reship
+        bool bitmode = false;
+        bool arrmode = false;
+        
+        printf("Do you want simulation to run via arrays or bit packing? (A/B) ");
+        char mode = charinputparse();
+        if(mode == 'a' || mode == 'A')
+        {
+            arrmode = true;
+        }
+        else if(mode == 'b' || mode == 'B')
+        {
+            bitmode = true;
+        }
+        else
+        {
+            printf("Input must be either 'A' or 'B', just ONE character");
+            return 3;
+        }
+
+        float bucketbmultvals[7] = {0.5, 0.75, 1, 1.5, 5, 10, 100}; // from center to edge
+
         uint64_t plinkobucketcount[7] = {0}; // 7 buckets because 6 for each pair and one for the center (listen below)
         // plinko table of values: (edges) 0/12->100x 1/11->10x 2/10->5x 3/9->1.5x 4/8->1x 5/7->0.75x 6->0.5x (center)
         uint64_t oomcheck = 1;
-        for(int i = 0; i < iterationcount; i++)
+        if(arrmode) // array indexing mode
         {
-            int directioncount[2] = {0}; // [0] is left, [1] is right
-            for(int j = 0; j < 12; j++) // to get the plinko bit code for current iteration
+            for(int i = 0; i < iterationcount; i++)
             {
-                num = xorshiftrand(num);
-                int num1 = (num % 2);
-                directioncount[num1]++;
+                int directioncount[2] = {0}; // [0] is left, [1] is right
+                for(int j = 0; j < 12; j++) // to get the plinko bit code for current iteration
+                {
+                    num = xorshiftrand(num);
+                    int num1 = (num % 2);
+                    directioncount[num1]++;
+                }
+                int index = abs(directioncount[0] - directioncount[1]) / 2; 
+                // gets the index to increment on bucketcount
+                // 0 is the center and 6 is the edge (because (6-6)/2=0 thats the center case and (12-0)/2=6 thats the edge case)
+                plinkobucketcount[index]++;
+
+                if(i == oomcheck-1)
+                {
+                    float percentages[7];
+                    printf("\n\nAfter %" PRIu64 " iterations\n", oomcheck);
+                    for(int i = 0; i < 7; i++)
+                    {
+                        percentages[i] = ((float)plinkobucketcount[i] / oomcheck) * 100;
+                        printf("%.6f%% of balls went in the bucket with the %.2fX multiplier | ", percentages[i], bucketbmultvals[i]);
+                        if(i == 1 || i == 3 || i == 5)
+                        {
+                            printf("\n");
+                        }
+                    }
+                    oomcheck *= 10;
+                }
             }
-            int index = abs(directioncount[0] - directioncount[1]) / 2; 
-            // gets the index to increment on bucketcount
-            // 0 is the center and 6 is the edge (because (6-6)/2=0 thats the center case and (12-0)/2=6 thats the edge case)
-            plinkobucketcount[index]++;
         }
-        printf("From Edge to Center\n");
+        else if(bitmode) // this one uses bit packing and you can access the path it took if you want
+        {
+            for(int i = 0; i < iterationcount; i++)
+            {
+                int bitcode = 0;
+                int directioncount[2] = {0}; // 
+
+                for(int j = 0; j < 12; j++) // for 12 layers
+                {
+                    bitcode <<= 1; // make space for new digit
+                    num = xorshiftrand(num); // get new random number
+                    bitcode |= (num % 2);  // save path (l/r) into bitcode (0=left 1=right)
+                }
+                for(int j = 0; j < 12; j++) // index these into arrays
+                {
+                    directioncount[abs(((bitcode << 31) >> 31))]++; // get the last bit of the bitcode and increment that index of dircount array
+                    bitcode >>= 1;
+                }
+                int index = abs(directioncount[0] - directioncount[1]) / 2; 
+                // gets the index to increment on bucketcount
+                // 0 is the center and 6 is the edge (because (6-6)/2=0 thats the center case and (12-0)/2=6 thats the edge case)
+                plinkobucketcount[index]++;
+            }
+        }
+        printf("\n\nFrom Edge to Center\n");
         for(int i = 0; i < 7; i++)
         {
             printf("Bucket %i: %llu\n", i, plinkobucketcount[i]); // make platform cross-compatible
