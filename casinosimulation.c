@@ -341,12 +341,23 @@ int main(int argc, char* argv[]) // 2 args: which simulation and # of iterations
                 // gets the index to increment on bucketcount
                 // 0 is the center and 6 is the edge (because (6-6)/2=0 thats the center case and (12-0)/2=6 thats the edge case)
                 plinkobucketcount[index]++;
+
+                if(i == oomcheck-1)
+                {
+                    float percentages[7];
+                    printf("\n\nAfter %" PRIu64 " iterations\n", oomcheck);
+                    for(int i = 0; i < 7; i++)
+                    {
+                        percentages[i] = ((float)plinkobucketcount[i] / oomcheck) * 100;
+                        printf("%.6f%% of balls went in the bucket with the %.2fX multiplier | ", percentages[i], bucketbmultvals[i]);
+                        if(i == 1 || i == 3 || i == 5)
+                        {
+                            printf("\n");
+                        }
+                    }
+                    oomcheck *= 10;
+                }
             }
-        }
-        printf("\n\nFrom Edge to Center\n");
-        for(int i = 0; i < 7; i++)
-        {
-            printf("Bucket %i: %llu\n", i, plinkobucketcount[i]); // make platform cross-compatible
         }
     }
 
