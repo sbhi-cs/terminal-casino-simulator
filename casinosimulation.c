@@ -18,6 +18,7 @@ typedef struct
 char charinputparse(void);
 uint64_t xorshiftrand(uint64_t num);
 void shufflecards(card arr[], int n);
+int gethandrarity(card hand[5]);
 
 // START OF MAIN PROGRAM
 int main(int argc, char* argv[]) // 2 args: which simulation and # of iterations
@@ -376,14 +377,15 @@ int main(int argc, char* argv[]) // 2 args: which simulation and # of iterations
     }
     else if(pokermode)
     {
+        uint64_t handbuckets[10]; // 0->highcard 1->pair 2->twopair ... 9->royalflush
+
         // NOTE: WHEN PRINTING CARDS, MAKE A SEPARATE ARRAY WITH THE ACTUAL CHAR DISPLAY VALUES FROM A,2,3,...,Q,K SO I DONT HAVE TO USE 1-13
-        card deck[52]; // 1=a 2-10, 11=j 12=q 13=k
+        card deck[52]; // 2-10, 11=j 12=q 13=k 14=a (since ace is highest in poker)
         for(int i = 0; i < 4; i++)
         {
             char suits[4] = {'c', 'h', 's', 'd'};
-            for(int j = 1; j < 14; j++)
+            for(int j = 2; j < 15; j++)
             {
-                // IF NEEDED, CHANGE ACE LATER TO BE 14 INSTEAD OF 1 FOR SORTING/HIGH CARD SIMPLICITY
                 deck[(i*13)+j-1].val = j; // (i*13)+j is the index 0-51
                 deck[(i*13)+j-1].suit = suits[i];
             }
@@ -392,12 +394,19 @@ int main(int argc, char* argv[]) // 2 args: which simulation and # of iterations
         {
             shufflecards(deck, 52); // args: deck to shuffle (arr of cards), # of cards in deck to shuffle (52)
         }
-        for(int i = 0; i < 52; i++)
-        {
-            printf("%i of %c\n", deck[i].val, deck[i].suit);
-        }
         // FROM HERE RUN THE ITERATIONS: SHUFFLE->CHECK FOR POKER PATTERNS->INCREMENT VARIABLE/ARRAY INDEX->REPEAT
         // when shuffling the top 5: reach index from the end not beginning thats how it shuffles
+        for(int i = 0; i < iterationcount; i++)
+        {
+            card hand[5];
+            shufflecards(deck, 5); // deck shuffle
+            for(int i = 0; i < 5; i++)
+            {
+                hand[i] = deck[51-i]; // 51 since 52nd card is index 51 since arrays start at 0
+            }
+            // check poker patterns below
+            handbuckets[gethandrarity(hand)]++;
+        }
     }
 
     // TODO: CONTINUE WITH POKER SIMULATOR AND FINISH IT...
@@ -474,4 +483,27 @@ void shufflecards(card arr[], int n)
         arr[i] = arr[j];
         arr[j] = temp;
     }
+}
+
+int gethandrarity(card hand[5])
+{
+    int vals[5];
+    char suits[5];
+    for(int i = 0; i < 5; i++)
+    {
+        vals[i] = hand[i].val;
+        suits[i] = hand[i].suit;
+    }
+
+    int values[13] = {0}; // each value is shifted down by 2 (to compensate for ace being 14)
+
+    // check how many of same cards there are
+    for(int i = 0; i < 5; i++)
+    {
+        values[vals[i]-2]++;
+    }
+    // HERE CHECK FOR PATTERNS
+
+
+    // return 0 if high card, 1->pair, 2->twopair, 3->threeofakind, etc.. to 9->royalflush
 }
