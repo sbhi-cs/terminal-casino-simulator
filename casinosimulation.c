@@ -397,12 +397,11 @@ int main(int argc, char* argv[]) // 2 args: which simulation and # of iterations
             printf("%i of %c\n", deck[i].val, deck[i].suit);
         }
         // FROM HERE RUN THE ITERATIONS: SHUFFLE->CHECK FOR POKER PATTERNS->INCREMENT VARIABLE/ARRAY INDEX->REPEAT
+        // when shuffling the top 5: reach index from the end not beginning thats how it shuffles
     }
 
     // TODO: CONTINUE WITH POKER SIMULATOR AND FINISH IT...
     // ...WRITE --help MENU, MULTITHREAD FOR FASTER RUNNING TIMES, ADD A TIMER MAYBE??
-    // THERES GOTTA BE A BETTER AND MORE OPTIMIZED WAY THAN A BINARY TREE..
-    // I GOT AN IDEA!!! SAVE THE PATH AS AN INT WITH 10 PACKED BITS, WHERE 0 REPRESENTS A PATH TAKEN LEFT AND 1 A PATH RIGHT!!
 
     // MAYBE WRITE THIS IN A SEPARATE FUNCTION ?? OR MAYBE WRITE IN MAIN THEN ABSTRACT
     // LOOP OVER ITERATIONCOUNT TIMES
@@ -466,7 +465,7 @@ uint64_t xorshiftrand(uint64_t num)
 
 void shufflecards(card arr[], int n) 
 {
-    for (int i = n - 1; i > 0; i--) {
+    for (int i = 51; i > 52-n; i--) {
         // Pick a random index from 0 to i (inclusive)
         int j = rand() % (i + 1);
 
