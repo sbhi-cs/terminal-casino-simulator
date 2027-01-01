@@ -384,9 +384,9 @@ int main(int argc, char* argv[]) // 2 args: which simulation and # of iterations
         for(int i = 0; i < 4; i++)
         {
             char suits[4] = {'c', 'h', 's', 'd'};
-            for(int j = 2; j < 15; j++)
+            for(int j = 1; j < 14; j++)
             {
-                deck[(i*13)+j-1].val = j; // (i*13)+j is the index 0-51
+                deck[(i*13)+j-1].val = j+1; // (i*13)+j is the index 0-51
                 deck[(i*13)+j-1].suit = suits[i];
             }
         }
@@ -502,7 +502,45 @@ int gethandrarity(card hand[5])
     {
         values[vals[i]-2]++;
     }
-    // HERE CHECK FOR PATTERNS
+    // HERE CHECK FOR PATTERNS OF 4/3 OF A KIND, FULL HOUSE PAIR AND 2 PAIR
+    int valcount = 0;
+    int valcount2 = 0; // in case of a full house/two pair
+    for(int i = 0; i < 13; i++) // for each value
+    {
+        if(values[i] > valcount) // in case of a new highest value
+        {
+            valcount2 = valcount; // set highest to 2nd highest
+            valcount = values[i]; // and curr to highest
+        }
+        else if(values[i] > valcount2) // in case of a new second highest (NOT HIGHEST)
+        {
+            valcount2 = values[i]; // set curr to 2nd highest
+        }
+    }
+
+    if(valcount == 2)
+    {
+        if(valcount2 == 2) // two pair case
+        {
+            return 3;
+        }
+        return 4; // pair case
+    }
+    else if(valcount == 3)
+    {
+        if(valcount2 == 2) // full house case
+        {
+            return 1;
+        }
+        return 2; // 3 of a kind case
+    }
+    else if(valcount == 4) // 4 of a kind case
+    {
+        return 0;
+    }
+
+    // FOR CURRENT VERSION:
+    // 0->4ofakind, 1->fullhouse, 2->3ofakind, 3->twopair, 4->pair
 
 
     // return 0 if high card, 1->pair, 2->twopair, 3->threeofakind, etc.. to 9->royalflush
