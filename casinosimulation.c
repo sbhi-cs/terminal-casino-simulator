@@ -8,16 +8,16 @@
 // END OF HEADER FILES TO INCLUDE
 
 // STRUCT DEFINITIONS
-struct card
+typedef struct
 {
     int val; // this is the cards value (1=a 2-10, 11=j 12=q 13=k)
     char suit; // 'c' 'h' 's' 'd' for clubs hearts spades diamonds
-};
+} card;
 
 // FUNCTION PROTOTYPES
 char charinputparse(void);
 uint64_t xorshiftrand(uint64_t num);
-void shufflecards(struct card arr[], int n) ;
+void shufflecards(card arr[], int n);
 
 // START OF MAIN PROGRAM
 int main(int argc, char* argv[]) // 2 args: which simulation and # of iterations
@@ -377,7 +377,7 @@ int main(int argc, char* argv[]) // 2 args: which simulation and # of iterations
     else if(pokermode)
     {
         // NOTE: WHEN PRINTING CARDS, MAKE A SEPARATE ARRAY WITH THE ACTUAL CHAR DISPLAY VALUES FROM A,2,3,...,Q,K SO I DONT HAVE TO USE 1-13
-        struct card deck[52]; // 1=a 2-10, 11=j 12=q 13=k
+        card deck[52]; // 1=a 2-10, 11=j 12=q 13=k
         for(int i = 0; i < 4; i++)
         {
             char suits[4] = {'c', 'h', 's', 'd'};
@@ -464,14 +464,14 @@ uint64_t xorshiftrand(uint64_t num)
     return num;
 }
 
-void shufflecards(struct card arr[], int n) 
+void shufflecards(card arr[], int n) 
 {
     for (int i = n - 1; i > 0; i--) {
         // Pick a random index from 0 to i (inclusive)
         int j = rand() % (i + 1);
 
         // Swap arr[i] and arr[j]
-        struct card temp = arr[i];
+        card temp = arr[i];
         arr[i] = arr[j];
         arr[j] = temp;
     }
