@@ -7,16 +7,26 @@
 #include <inttypes.h>
 // END OF HEADER FILES TO INCLUDE
 
+// STRUCT DEFINITIONS
+struct card
+{
+    int val; // this is the cards value (1=a 2-10, 11=j 12=q 13=k)
+    char suit; // 'c' 'h' 's' 'd' for clubs hearts spades diamonds
+};
+
 // FUNCTION PROTOTYPES
 char charinputparse(void);
 uint64_t xorshiftrand(uint64_t num);
+void shufflecards(struct card arr[], int n) ;
 
+// START OF MAIN PROGRAM
 int main(int argc, char* argv[]) // 2 args: which simulation and # of iterations
 {
     // SIMULATION STATE VARIABLES
     bool coinmode = false;
     bool dicemode = false;
     bool plinkomode = false;
+    bool pokermode = false;
 
     // ITERATION COUNT VARIABLE
     uint64_t iterationcount;
@@ -43,9 +53,13 @@ int main(int argc, char* argv[]) // 2 args: which simulation and # of iterations
     {
         dicemode = true;
     }
-    else if(strcmp(argv[1], "-p") == 0)
+    else if(strcmp(argv[1], "-pl") == 0)
     {
         plinkomode = true;
+    }
+    else if(strcmp(argv[1], "-po") == 0)
+    {
+        pokermode = true;
     }
     else
     {
@@ -360,8 +374,32 @@ int main(int argc, char* argv[]) // 2 args: which simulation and # of iterations
             }
         }
     }
+    else if(pokermode)
+    {
+        // NOTE: WHEN PRINTING CARDS, MAKE A SEPARATE ARRAY WITH THE ACTUAL CHAR DISPLAY VALUES FROM A,2,3,...,Q,K SO I DONT HAVE TO USE 1-13
+        struct card deck[52]; // 1=a 2-10, 11=j 12=q 13=k
+        for(int i = 0; i < 4; i++)
+        {
+            char suits[4] = {'c', 'h', 's', 'd'};
+            for(int j = 1; j < 14; j++)
+            {
+                // IF NEEDED, CHANGE ACE LATER TO BE 14 INSTEAD OF 1 FOR SORTING/HIGH CARD SIMPLICITY
+                deck[(i*13)+j-1].val = j; // (i*13)+j is the index 0-51
+                deck[(i*13)+j-1].suit = suits[i];
+            }
+        }
+        for(int i = 0; i < 10; i++) // shuffle 10 times to "calibrate" the deck
+        {
+            shufflecards(deck, 52); // args: deck to shuffle (arr of cards), # of cards in deck to shuffle (52)
+        }
+        for(int i = 0; i < 52; i++)
+        {
+            printf("%i of %c\n", deck[i].val, deck[i].suit);
+        }
+        // FROM HERE RUN THE ITERATIONS: SHUFFLE->CHECK FOR POKER PATTERNS->INCREMENT VARIABLE/ARRAY INDEX->REPEAT
+    }
 
-    // TODO: CONTINUE WRITING PLINKO SIMULATION (optimize choose between this and packing bits), STREAK COUNTING MAYBE??...
+    // TODO: CONTINUE WITH POKER SIMULATOR AND FINISH IT...
     // ...WRITE --help MENU, MULTITHREAD FOR FASTER RUNNING TIMES, ADD A TIMER MAYBE??
     // THERES GOTTA BE A BETTER AND MORE OPTIMIZED WAY THAN A BINARY TREE..
     // I GOT AN IDEA!!! SAVE THE PATH AS AN INT WITH 10 PACKED BITS, WHERE 0 REPRESENTS A PATH TAKEN LEFT AND 1 A PATH RIGHT!!
@@ -424,4 +462,17 @@ uint64_t xorshiftrand(uint64_t num)
     num ^= placeholdernum;
 
     return num;
+}
+
+void shufflecards(struct card arr[], int n) 
+{
+    for (int i = n - 1; i > 0; i--) {
+        // Pick a random index from 0 to i (inclusive)
+        int j = rand() % (i + 1);
+
+        // Swap arr[i] and arr[j]
+        struct card temp = arr[i];
+        arr[i] = arr[j];
+        arr[j] = temp;
+    }
 }
