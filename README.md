@@ -81,7 +81,10 @@
 * This is known as the "Law of Large Numbers" and I wanted to test if that was true with coin flips, dice rolls, and later on plinko and poker!
 * I think it's a cool experiment, and I hope you like it :D
 
-* Images 
-(add onto github thru web page)
+* Images
+
+* Output of a Hundred Billion Iterations of the Coin Flip Simulation
+<img width="1470" height="321" alt="image_4ff35f57a536132f" src="https://github.com/user-attachments/assets/4e913904-8241-43d5-b368-fc7c4f4aaf7a" />
+
 
 # Hope you enjoy in the Terminal Casino!
