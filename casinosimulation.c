@@ -35,7 +35,7 @@ int main(int argc, char* argv[]) // 2 args: which simulation and # of iterations
     if(argc == 2 && strcmp(argv[1], "--help") == 0)
     {
         // WRITE HELP MENU LATER ON
-        printf("Help Menu hasn't been added yet");
+        printf("Help Menu hasn't been added yet\n Read the README for More Details");
         return 0;
     }
     else if(argc != 3)
@@ -377,7 +377,8 @@ int main(int argc, char* argv[]) // 2 args: which simulation and # of iterations
     }
     else if(pokermode)
     {
-        uint64_t handbuckets[10]; // 0->highcard 1->pair 2->twopair ... 9->royalflush
+        uint64_t handbuckets[10] = {0}; // mmm hashmap buckets same logic i feel so genius naming it that
+        // 0->highcard 1->pair 2->twopair ... 9->royalflush
 
         // NOTE: WHEN PRINTING CARDS, MAKE A SEPARATE ARRAY WITH THE ACTUAL CHAR DISPLAY VALUES FROM A,2,3,...,Q,K SO I DONT HAVE TO USE 1-13
         card deck[52]; // 2-10, 11=j 12=q 13=k 14=a (since ace is highest in poker)
@@ -400,13 +401,19 @@ int main(int argc, char* argv[]) // 2 args: which simulation and # of iterations
         {
             card hand[5];
             shufflecards(deck, 5); // deck shuffle
-            for(int i = 0; i < 5; i++)
+            for(int j = 0; j < 5; j++)
             {
-                hand[i] = deck[51-i]; // 51 since 52nd card is index 51 since arrays start at 0
+                hand[j] = deck[51-j]; // 51 since 52nd card is index 51 since arrays start at 0
             }
             // check poker patterns below
             handbuckets[gethandrarity(hand)]++;
         }
+        char* rarities[6] = {"Four of a kind", "Full house", "Three of a kind", "Two Pair", "Pair", "Other/High Card"};
+        for(int i = 0; i < 6; i++)
+        {
+            printf("The hand with pattern: %s was drawn %" PRIu64 " times!\n", rarities[i], handbuckets[i]);
+        }
+        printf("Sorry, I didn't have the time or motivation to finish poker right now..\n I'll try to get it done in the future :D\n Also note that other includes straights and flushes ant literally everything else so just know that");
     }
 
     // TODO: CONTINUE WITH POKER SIMULATOR AND FINISH IT...
@@ -488,12 +495,12 @@ void shufflecards(card arr[], int n)
 int gethandrarity(card hand[5])
 {
     int vals[5];
-    char suits[5];
-    for(int i = 0; i < 5; i++)
+    char suits[5]; // this will be used in the final finished version
+    for(int i = 0; i < 5; i++) // initialize all the cards values into separate arrays
     {
         vals[i] = hand[i].val;
         suits[i] = hand[i].suit;
-    }
+    } // MAYBE DELETE THIS LATER THERES LIKE NO POINT I THINK I CAN JUST ACCCESS WITH hand.val[x]
 
     int values[13] = {0}; // each value is shifted down by 2 (to compensate for ace being 14)
 
@@ -542,6 +549,8 @@ int gethandrarity(card hand[5])
     // FOR CURRENT VERSION:
     // 0->4ofakind, 1->fullhouse, 2->3ofakind, 3->twopair, 4->pair
 
+    return 5; // just gonna save this as like "other"
 
+    // god this could be optimized so much better
     // return 0 if high card, 1->pair, 2->twopair, 3->threeofakind, etc.. to 9->royalflush
 }
