@@ -31,7 +31,7 @@
         * This is just an MVP, a more finished and optimized poker simulation will come soon!!
 
 ## How to run this program?
-* First, download the file for your OS at the release link: (put link here when make release)
+* First, download the file for your OS at the release link: <https://github.com/sbhi-cs/terminal-casino-simulator/releases/tag/V0.9>
     * Remember to **save the file in a folder you will remember**
 * Then, open your computers terminal window and navigate to the folder you saved the file in
     * Use "cd" plus the path to that folder (this works on powershell and bash, not sure about mac tho)
